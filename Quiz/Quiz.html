@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Quiz App</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    }
+
+    body{
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#5e8bad,#b983ee);
+    }
+
+    .container{
+      width:90%;
+      max-width:500px;
+      background:white;
+      padding:30px;
+      border-radius:15px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.3);
+      text-align:center;
+    }
+
+    h2{
+      color:#262424;
+      margin-bottom:20px;
+      min-height:60px;
+    }
+
+    .btn{
+      width:100%;
+      padding:14px;
+      margin:10px 0;
+      border:none;
+      border-radius:8px;
+      background:#6187f9;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+      transition:0.3s;
+      user-select:none;
+    }
+
+    .btn:hover{
+      background:#5169b2;
+      transform:scale(1.02);
+    }
+
+    .correct{
+      background:green !important;
+    }
+
+    .wrong{
+      background:red !important;
+    }
+
+    #nextBtn,
+    #restartBtn{
+      margin-top:20px;
+      padding:12px 25px;
+      border:none;
+      border-radius:8px;
+      color:white;
+      font-size:16px;
+      cursor:pointer;
+    }
+
+    #nextBtn{
+      background:#28a745;
+      display:none;
+    }
+
+    #nextBtn:hover{
+      background:#1e7e34;
+    }
+
+    #restartBtn{
+      background:orange;
+      display:none;
+    }
+
+    #restartBtn:hover{
+      background:darkorange;
+    }
+
+    .score{
+      margin-top:20px;
+      font-size:24px;
+      color:#28a745;
+      font-weight:bold;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+  <h2 id="question">Question Here</h2>
+  <div id="answer-buttons"></div>
+  <button id="nextBtn">Next</button>
+  <button id="restartBtn">Restart Quiz</button>
+  <div class="score" id="score"></div>
+</div>
+
+  <script>
+    const questions = [
+{
+        question: "What does HTML stand for?",
+        answers: [
+          { text: "Hyper Text Markup Language", correct: true },
+          { text: "High Text Machine Language", correct: false },
+          { text: "Hyper Transfer Language", correct: false },
+          { text: "Home Tool Markup Language", correct: false }
+        ]
+      },
+
+      {
+        question: "Which language is used for styling web pages?",
+        answers: [
+          { text: "HTML", correct: false },
+          { text: "CSS", correct: true },
+          { text: "Python", correct: false },
+          { text: "Java", correct: false }
+        ]
+      },
+
+      {
+        question: "Which is a JavaScript framework?",
+        answers: [
+          { text: "React", correct: true },
+          { text: "Laravel", correct: false },
+          { text: "Django", correct: false },
+          { text: "Flask", correct: false }
+        ]
+      },
+
+      {
+        question: "Which company developed JavaScript?",
+        answers: [
+          { text: "Microsoft", correct: false },
+          { text: "Netscape", correct: true },
+          { text: "Google", correct: false },
+          { text: "Apple", correct: false }
+        ]
+      },
+
+    //   {
+    //     question: "Which HTML tag is used for images?",
+    //     answers: [
+    //       { text: "<image>", correct: false },
+    //       { text: "<img>", correct: true },
+    //       { text: "<src>", correct: false },
+    //       { text: "<pic>", correct: false }
+    //     ]
+    //   },
+
+      {
+        question: "Which symbol is used for comments in JavaScript?",
+        answers: [
+          { text: "//", correct: true },
+          { text: "##", correct: false },
+          { text: "<>", correct: false },
+          { text: "**", correct: false }
+        ]
+      },
+
+      {
+        question: "Which CSS property changes text color?",
+        answers: [
+          { text: "font-color", correct: false },
+          { text: "text-color", correct: false },
+          { text: "color", correct: true },
+          { text: "background-color", correct: false }
+        ]
+      },
+
+      {
+        question: "Inside which HTML element do we put JavaScript?",
+        answers: [
+          { text: "js", correct: false },
+          { text: "javascript", correct: false },
+          { text: "script", correct: true },
+          { text: "code", correct: false }
+        ]
+      }
+
+    ];
+
+    const questionElement = document.getElementById("question");
+    const answerButtons = document.getElementById("answer-buttons");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const scoreElement = document.getElementById("score");
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+
+    function startQuiz(){
+    currentQuestionIndex = 0;
+      score = 0;
+    scoreElement.innerHTML = "";
+    restartBtn.style.display = "none";
+     showQuestion();
+    }
+
+    function showQuestion(){
+    resetState();
+   let currentQuestion = questions[currentQuestionIndex];
+    questionElement.innerHTML =
+      `${currentQuestionIndex + 1}. ${currentQuestion.question}`;
+    currentQuestion.answers.forEach(answer => {
+const button = document.createElement("button");
+  button.innerHTML = answer.text;
+  button.classList.add("btn");
+  answerButtons.appendChild(button);
+
+        if(answer.correct){
+          button.dataset.correct = answer.correct;
+        }
+       button.addEventListener("click", selectAnswer);
+  });
+    }
+
+    function resetState(){
+    nextBtn.style.display = "none";
+    while(answerButtons.firstChild){
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    }
+    function selectAnswer(e){
+    const selectedBtn = e.target;
+    const isCorrect =
+      selectedBtn.dataset.correct === "true";
+if(isCorrect){
+ selectedBtn.classList.add("correct");
+   score++;
+} 
+      else {
+     selectedBtn.classList.add("wrong");
+      }
+  Array.from(answerButtons.children).forEach(button => {
+
+        if(button.dataset.correct === "true"){
+          button.classList.add("correct");
+        }
+        button.disabled = true;
+});
+   nextBtn.style.display = "inline-block";
+    }
+ nextBtn.addEventListener("click", () => {
+   currentQuestionIndex++;
+if(currentQuestionIndex < questions.length){
+  showQuestion();
+ }
+  else {
+   showScore();
+      }
+ });
+
+    function showScore(){
+     resetState();
+questionElement.innerHTML = "Quiz Completed!";
+ scoreElement.innerHTML =
+      `Your Score: ${score} / ${questions.length}`;
+      restartBtn.style.display = "inline-block";
+    }
+     restartBtn.addEventListener("click", startQuiz);
+     startQuiz();
+
+  </script>
+
+</body>
+</html>
